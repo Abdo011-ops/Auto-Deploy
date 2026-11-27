@@ -73,17 +73,268 @@
   
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  
-  <!-- ===== ملف التصميم الخارجي ===== -->
-  <link rel="stylesheet" href="style.css">
+
+  <!-- ===== CSS مدمج ===== -->
+  <style>
+    :root{
+      --primary:#00b894;
+      --primary-dark:#009975;
+      --primary-light:#55efc4;
+      --secondary:#0984e3;
+      --secondary-light:#74b9ff;
+      --gold:#fdcb6e;
+      --purple:#a29bfe;
+      --pink:#fd79a8;
+      --bg:#f5f7fa;
+      --card:#ffffff;
+      --text:#2d3436;
+      --muted:#636e72;
+      --danger:#d63031;
+      --shadow:0 8px 24px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Cairo',system-ui,-apple-system,sans-serif;
+      background:linear-gradient(135deg,#eef7f4 0%,#f5f7fa 50%,#e8f0ff 100%);
+      color:var(--text);min-height:100vh;line-height:1.6;
+    }
+    .hidden{display:none !important}
+    button{font-family:inherit;cursor:pointer;border:none;background:none}
+    input{font-family:inherit}
+
+    .toast{
+      position:fixed;top:20px;left:50%;transform:translateX(-50%);
+      background:rgba(45,52,54,.95);color:#fff;padding:12px 22px;border-radius:30px;
+      font-size:14px;font-weight:600;display:none;z-index:9999;box-shadow:var(--shadow);
+      max-width:90vw;text-align:center;
+    }
+
+    .app-wrapper{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding:14px}
+
+    .screen{display:none;animation:fadeIn .3s ease}
+    .screen.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    .auth-screen{min-height:calc(100vh - 28px);display:flex;align-items:center;justify-content:center}
+    .auth-card{
+      width:100%;background:var(--card);border-radius:26px;padding:26px 22px;
+      box-shadow:var(--shadow);border:1px solid rgba(0,184,148,.08);
+    }
+    .logo-area{text-align:center;margin-bottom:18px}
+    .logo-icon{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:64px;height:64px;border-radius:50%;
+      background:linear-gradient(135deg,var(--primary),var(--primary-light));
+      color:#fff;font-size:28px;margin-bottom:12px;
+      box-shadow:0 8px 20px rgba(0,184,148,.35);
+    }
+    .logo-area h2{font-size:22px;font-weight:800;color:var(--text)}
+    .subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+
+    .error-msg{
+      display:none;background:#ffe6e6;color:var(--danger);border:1px solid #ffb3b3;
+      padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px;
+    }
+
+    .auth-card input{
+      width:100%;padding:13px 16px;margin-bottom:12px;border-radius:14px;
+      border:1.5px solid #e3e8ef;background:#f9fbfd;font-size:14px;color:var(--text);
+      transition:.2s;
+    }
+    .auth-card input:focus{
+      outline:none;border-color:var(--primary);background:#fff;
+      box-shadow:0 0 0 4px rgba(0,184,148,.12);
+    }
+    .auth-card input::placeholder{color:#9aa5b1}
+
+    .btn-primary{
+      width:100%;padding:14px;border-radius:14px;font-size:15px;font-weight:700;color:#fff;
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      box-shadow:0 8px 20px rgba(0,184,148,.3);transition:.2s;margin-top:4px;
+    }
+    .btn-primary:active{transform:scale(.98)}
+    .btn-primary:hover{filter:brightness(1.05)}
+
+    .divider{
+      text-align:center;color:var(--muted);font-size:12px;margin:16px 0;position:relative;
+    }
+    .divider::before,.divider::after{
+      content:"";position:absolute;top:50%;width:38%;height:1px;background:#e3e8ef;
+    }
+    .divider::before{right:0}
+    .divider::after{left:0}
+
+    .social-group{display:flex;gap:10px}
+    .social-btn{
+      flex:1;padding:12px;border-radius:14px;font-size:14px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      background:#fff;border:1.5px solid #e3e8ef;color:var(--text);transition:.2s;
+    }
+    .social-btn:hover{background:#f5f7fa}
+    .social-btn.google{color:#db4437;border-color:#f5c6c0}
+    .social-btn.facebook{color:#1877f2;border-color:#c3d9f7}
+
+    .switch-link{
+      display:block;width:100%;text-align:center;margin-top:14px;
+      color:var(--secondary);font-size:13px;font-weight:700;background:none;
+    }
+    .switch-link:hover{text-decoration:underline}
+
+    #phoneAuthBtn{
+      width:100%;margin-bottom:8px;background:#fff;color:var(--primary);
+      border:1.5px solid rgba(0,184,148,.5);font-weight:700;
+    }
+    #phoneAuthBtn:hover{background:rgba(0,184,148,.06)}
+    #phoneAuthBox{
+      background:rgba(0,184,148,.05);border:1.5px dashed rgba(0,184,148,.4);
+      border-radius:16px;padding:12px;margin-top:6px;
+    }
+    #phoneAuthBox input{
+      width:100%;padding:13px 16px;margin-bottom:10px;border-radius:14px;
+      border:1.5px solid #cdeee4;background:#fff;font-size:14px;color:var(--text);
+    }
+    #phoneAuthBox input:focus{
+      outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,184,148,.12);
+    }
+    #phoneCodeBox{
+      background:#fff;border-radius:14px;padding:12px;border:1px solid #e3e8ef;
+    }
+    #phoneCodeBox input{
+      letter-spacing:8px;font-size:20px;text-align:center;font-weight:700;direction:ltr;
+    }
+    #recaptcha-container{margin-top:6px}
+
+    .main-header{
+      display:flex;align-items:center;justify-content:space-between;
+      background:var(--card);border-radius:var(--radius);padding:12px 16px;
+      box-shadow:var(--shadow);margin-bottom:14px;
+    }
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--primary)}
+    .brand i{font-size:20px}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .lang-btn{
+      display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;
+      background:#f0f4f8;color:var(--text);font-size:13px;font-weight:700;
+    }
+    .lang-btn:hover{background:#e3e8ef}
+    .profile-trigger{
+      display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(0,184,148,.3);
+    }
+
+    .welcome-banner{
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;
+      box-shadow:0 10px 24px rgba(0,184,148,.3);
+    }
+    .greeting{font-size:18px;font-weight:800}
+    .sub-text{font-size:13px;opacity:.9;margin-top:6px}
+
+    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .service-card{
+      position:relative;background:var(--card);border-radius:var(--radius);
+      padding:18px 8px 14px;text-align:center;box-shadow:var(--shadow);
+      transition:.2s;cursor:pointer;border:1px solid rgba(0,0,0,.02);
+    }
+    .service-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,.12)}
+    .service-card.inactive{opacity:.6;cursor:not-allowed}
+    .service-card.inactive:hover{transform:none}
+    .icon-wrap{
+      width:48px;height:48px;border-radius:16px;margin:0 auto 10px;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:20px;
+    }
+    .icon-wrap.blue{background:linear-gradient(135deg,var(--secondary),var(--secondary-light))}
+    .icon-wrap.green{background:linear-gradient(135deg,#00b894,#55efc4)}
+    .icon-wrap.purple{background:linear-gradient(135deg,#6c5ce7,var(--purple))}
+    .icon-wrap.gold{background:linear-gradient(135deg,#e1a800,var(--gold))}
+    .service-card .label{display:block;font-size:13px;font-weight:700;color:var(--text)}
+    .service-card .badge{
+      position:absolute;top:8px;left:8px;font-size:14px;
+      background:#f5f7fa;border-radius:50%;width:24px;height:24px;
+      display:flex;align-items:center;justify-content:center;
+    }
+
+    .main-footer{margin-top:22px;text-align:center;padding-bottom:20px}
+    .verse{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:14px;}
+    .verse span{color:var(--primary)}
+    .social-row{display:flex;justify-content:center;gap:14px}
+    .social-row img{width:34px;height:34px;opacity:.8;transition:.2s}
+    .social-row img:hover{opacity:1;transform:scale(1.1)}
+
+    .profile-card{
+      background:var(--card);border-radius:26px;padding:24px 20px;
+      box-shadow:var(--shadow);margin-top:10px;
+    }
+    .avatar-wrap{text-align:center;margin-bottom:18px}
+    .avatar-wrap i{font-size:60px;color:var(--primary);}
+    .profile-card label{
+      display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;
+    }
+    .profile-card input{
+      width:100%;padding:12px 16px;margin-bottom:12px;border-radius:14px;
+      border:1.5px solid #e3e8ef;background:#f9fbfd;font-size:14px;color:var(--text);
+    }
+    .profile-card input:focus{
+      outline:none;border-color:var(--primary);background:#fff;
+      box-shadow:0 0 0 4px rgba(0,184,148,.12);
+    }
+    .profile-card input:disabled{background:#eef1f5;color:#9aa5b1;cursor:not-allowed}
+    .hint{display:block;font-size:11px;color:#9aa5b1;margin:-6px 0 12px}
+    .divider-line{border:none;border-top:1px dashed #e3e8ef;margin:14px 0}
+    .btn-group{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .btn-group button{
+      width:100%;padding:12px;border-radius:14px;font-size:14px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;
+    }
+    .btn-group button:active{transform:scale(.98)}
+    .btn-whatsapp{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff}
+    .btn-save{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+    .btn-about{color:#fff}
+    .btn-youtube{background:linear-gradient(135deg,#ff0000,#c4302b);color:#fff}
+    .btn-logout{background:linear-gradient(135deg,#d63031,#b71c1c);color:#fff}
+    .btn-back{background:#f0f4f8;color:var(--text)}
+
+    .popup-overlay{
+      position:fixed;inset:0;background:rgba(20,28,34,.55);backdrop-filter:blur(4px);
+      display:none;align-items:center;justify-content:center;padding:20px;z-index:1000;
+    }
+    .popup-overlay.show{display:flex;animation:fadeIn .2s ease}
+    .popup-box{
+      width:100%;max-width:380px;background:var(--card);border-radius:24px;
+      padding:24px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center;
+    }
+    .popup-icon{font-size:34px;display:block;margin-bottom:10px}
+    .popup-box h3{font-size:18px;font-weight:800;margin-bottom:6px}
+    .popup-box p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.7}
+    .popup-box .highlight{color:var(--primary);font-weight:800}
+    .item-btn{
+      width:100%;padding:13px 16px;border-radius:14px;margin-bottom:8px;
+      display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;
+      background:#f5f7fa;color:var(--text);transition:.2s;text-align:right;
+    }
+    .item-btn:hover{background:#e8eef4}
+    .item-btn i{width:20px;text-align:center;font-size:16px}
+    .item-btn.close-item{background:#ffe6e6;color:var(--danger)}
+    .item-btn.close-item:hover{background:#ffd1d1}
+    .popup-btn{
+      width:100%;padding:13px;border-radius:14px;font-size:15px;font-weight:700;color:#fff;
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));margin-top:6px;
+    }
+
+    @media (max-width:380px){
+      .services-grid{grid-template-columns:repeat(2,1fr)}
+      .auth-card{padding:20px 16px}
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- ===== توست الإشعارات ===== -->
 <div class="toast" id="toast"></div>
 
-<!-- ===== التطبيق ===== -->
 <div class="app-wrapper">
 
   <!-- ===== شاشة الدخول ===== -->
@@ -98,32 +349,29 @@
         
         <div class="error-msg" id="authError"></div>
         
-        <!-- ===== حقول الإيميل/الباسورد (الوضع العادي) ===== -->
-        <div id="emailAuthGroup">
-          <input type="text" id="authName" placeholder="👤 الاسم الكامل" class="hidden">
-          <input type="tel" id="authPhone" placeholder="📱 رقم التليفون" class="hidden">
-          <input type="email" id="authEmail" placeholder="📧 البريد الإلكتروني">
-          <input type="password" id="authPassword" placeholder="🔒 كلمة المرور">
-        </div>
+        <input type="text" id="authName" placeholder="👤 الاسم الكامل" class="hidden">
+        <input type="tel" id="authPhone" placeholder="📱 رقم التليفون" class="hidden">
+        <input type="email" id="authEmail" placeholder="📧 البريد الإلكتروني">
+        <input type="password" id="authPassword" placeholder="🔒 كلمة المرور">
+        
+        <button class="btn-primary" id="authMainBtn" onclick="handleAuth()">دخول</button>
 
-        <!-- ===== حقول الهاتف (الوضع الهاتفي) ===== -->
-        <div id="phoneAuthGroup" class="hidden">
-          <div id="phoneInputStep">
-            <input type="tel" id="phoneNumberInput" placeholder="📱 رقم الهاتف مع كود الدولة (مثال: +201234567890)" dir="ltr" style="text-align: left;">
-            <button class="btn-primary" id="sendCodeBtn" onclick="sendPhoneCode()">إرسال كود التحقق</button>
+        <!-- ===== خيار الدخول برقم الهاتف ===== -->
+        <div class="divider">أو</div>
+        <button class="social-btn" id="phoneAuthBtn" onclick="startPhoneAuth()">
+          <i class="fas fa-mobile-alt"></i> الدخول برقم الهاتف
+        </button>
+        <div id="phoneAuthBox" class="hidden">
+          <input type="tel" id="phoneAuthInput" placeholder="📱 رقم الهاتف مع كود الدولة (+201234567890)" dir="ltr" style="text-align:left;">
+          <button class="btn-primary" id="phoneSendBtn" onclick="sendPhoneCode()">إرسال كود التحقق</button>
+          <div id="phoneCodeBox" class="hidden">
+            <input type="text" id="phoneCodeInput" placeholder="______" maxlength="6" inputmode="numeric">
+            <button class="btn-primary" id="phoneVerifyBtn" onclick="verifyPhoneCode()">تأكيد الكود</button>
+            <button class="switch-link" onclick="cancelPhoneAuth()">إلغاء / تغيير الرقم</button>
           </div>
-          
-          <div id="codeVerifyStep" class="hidden">
-            <p style="margin: 10px 0; font-size: 14px; color: #666;">أدخل الكود المكون من 6 أرقام المرسل إلى هاتفك</p>
-            <input type="text" id="verificationCodeInput" placeholder="______" maxlength="6" inputmode="numeric" style="text-align: center; letter-spacing: 8px; font-size: 20px; direction: ltr;">
-            <button class="btn-primary" id="verifyCodeBtn" onclick="verifyPhoneCode()">تأكيد الكود</button>
-            <button class="switch-link" style="margin-top: 10px;" onclick="resetPhoneAuth()">تغيير الرقم / إعادة الإرسال</button>
-          </div>
-          
           <div id="recaptcha-container"></div>
         </div>
-
-        <button class="btn-primary" id="authMainBtn" onclick="handleAuth()">دخول</button>
+        <!-- ===== نهاية الإضافة ===== -->
         
         <div class="divider">أو</div>
         
@@ -135,11 +383,6 @@
             <i class="fab fa-facebook"></i> <span id="facebookText">فيسبوك</span>
           </button>
         </div>
-        
-        <!-- زر التبديل بين الإيميل والهاتف -->
-        <button class="switch-link" id="phoneAuthToggleBtn" onclick="togglePhoneAuthMode()" style="margin-top: 15px;">
-          <i class="fas fa-mobile-alt"></i> الدخول برقم الهاتف
-        </button>
         
         <button class="switch-link" id="authSwitchBtn" onclick="toggleAuthMode()">ليس لديك حساب؟ سجل الآن</button>
       </div>
@@ -335,15 +578,12 @@
 
 </div>
 
-<!-- ========================================================== -->
 <!-- ===== Firebase ===== -->
-<!-- ========================================================== -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
 <script>
-  // ===== تهيئة Firebase =====
   const firebaseConfig = {
     apiKey: "AIzaSyC9uyTILCMVlCeNNuVJvDjrQJ25bP3IHKA",
     authDomain: "muslim-30567.firebaseapp.com",
@@ -361,11 +601,9 @@
   let currentUser = null;
   let isLoginMode = true;
   let currentLang = 'ar';
-  
-  // ===== متغيرات خاصة بالتحقق عبر الهاتف =====
-  let isPhoneAuthMode = false;
+
   let recaptchaVerifier = null;
-  let confirmationResult = null; // يحتفظ بنتيجة signInWithPhoneNumber لتأكيد الكود
+  let confirmationResult = null;
   
   function navigateTo(url) {
     window.removeEventListener('beforeunload', beforeUnloadHandler);
@@ -439,19 +677,14 @@
       successUpdate: '✅ تم التحديث',
       successLogout: '👋 تم الخروج',
       successWhatsApp: '📤 تم التوجيه للواتساب',
-      // رسائل الهاتف
-      phoneAuthTitle: 'الدخول برقم الهاتف',
-      phoneAuthSub: 'أدخل رقمك لاستلام كود التحقق',
-      sendCode: 'إرسال كود التحقق',
-      verifyCode: 'تأكيد الكود',
-      codeSent: '📩 تم إرسال الكود إلى هاتفك',
-      invalidPhone: '⚠️ رقم الهاتف غير صحيح أو غير مدعوم',
-      codeInvalid: '❌ الكود غير صحيح، حاول مرة أخرى',
-      tooManyRequests: '⚠️ محاولات كثيرة، انتظر قليلاً',
-      recaptchaError: '⚠️ خطأ في التحقق من reCAPTCHA، أعد المحاولة',
-      backToEmail: 'العودة للدخول بالإيميل',
-      phoneLogin: 'الدخول برقم الهاتف',
-      changeNumber: 'تغيير الرقم / إعادة الإرسال'
+      phoneAuthBtn: 'الدخول برقم الهاتف',
+      phoneSendBtn: 'إرسال كود التحقق',
+      phoneVerifyBtn: 'تأكيد الكود',
+      phoneCodeSent: '📩 تم إرسال الكود إلى هاتفك',
+      phoneInvalid: '⚠️ رقم الهاتف غير صحيح أو غير مدعوم',
+      phoneCodeInvalid: '❌ الكود غير صحيح، حاول مرة أخرى',
+      phoneTooMany: '⚠️ محاولات كثيرة، انتظر قليلاً',
+      phoneRecaptchaError: '⚠️ خطأ في التحقق من reCAPTCHA، أعد المحاولة'
     },
     en: {
       brandName: 'Muslim',
@@ -519,19 +752,14 @@
       successUpdate: '✅ Updated successfully',
       successLogout: '👋 Logged out',
       successWhatsApp: '📤 Redirected to WhatsApp',
-      // Phone messages
-      phoneAuthTitle: 'Phone Login',
-      phoneAuthSub: 'Enter your number to receive a code',
-      sendCode: 'Send Code',
-      verifyCode: 'Verify Code',
-      codeSent: '📩 Code sent to your phone',
-      invalidPhone: '⚠️ Invalid or unsupported phone number',
-      codeInvalid: '❌ Incorrect code, try again',
-      tooManyRequests: '⚠️ Too many requests, please wait',
-      recaptchaError: '⚠️ reCAPTCHA error, please try again',
-      backToEmail: 'Back to email login',
-      phoneLogin: 'Login with Phone',
-      changeNumber: 'Change number / Resend'
+      phoneAuthBtn: 'Login with Phone',
+      phoneSendBtn: 'Send Code',
+      phoneVerifyBtn: 'Verify Code',
+      phoneCodeSent: '📩 Code sent to your phone',
+      phoneInvalid: '⚠️ Invalid or unsupported phone number',
+      phoneCodeInvalid: '❌ Incorrect code, try again',
+      phoneTooMany: '⚠️ Too many requests, please wait',
+      phoneRecaptchaError: '⚠️ reCAPTCHA error, please try again'
     }
   };
   
@@ -546,8 +774,8 @@
     const t = translations[currentLang];
     
     document.getElementById('brandName').textContent = t.brandName;
-    document.getElementById('authTitle').textContent = isPhoneAuthMode ? t.phoneAuthTitle : t.authTitle;
-    document.getElementById('authSubtitle').textContent = isPhoneAuthMode ? t.phoneAuthSub : t.authSubtitle;
+    document.getElementById('authTitle').textContent = t.authTitle;
+    document.getElementById('authSubtitle').textContent = t.authSubtitle;
     document.getElementById('authMainBtn').textContent = isLoginMode ? t.authLogin : t.authSignup;
     document.getElementById('authSwitchBtn').textContent = isLoginMode ? t.authSwitchLogin : t.authSwitchSignup;
     document.getElementById('googleText').textContent = t.google;
@@ -556,13 +784,6 @@
     document.getElementById('authPassword').placeholder = t.passwordPlaceholder;
     document.getElementById('authName').placeholder = t.namePlaceholder;
     document.getElementById('authPhone').placeholder = t.phonePlaceholder;
-    
-    // تحديث نصوص الهاتف
-    document.getElementById('sendCodeBtn').textContent = t.sendCode;
-    document.getElementById('verifyCodeBtn').textContent = t.verifyCode;
-    document.getElementById('phoneAuthToggleBtn').innerHTML = isPhoneAuthMode 
-      ? '<i class="fas fa-envelope"></i> ' + t.backToEmail 
-      : '<i class="fas fa-mobile-alt"></i> ' + t.phoneLogin;
     
     document.getElementById('welcomeText').textContent = t.welcome;
     document.getElementById('subText').textContent = t.subText;
@@ -606,6 +827,10 @@
     document.getElementById('welcomeTitle').textContent = t.welcomeTitle;
     document.getElementById('welcomeDesc').innerHTML = t.welcomeDesc.replace(/\n/g, '<br>');
     document.getElementById('welcomeBtn').textContent = t.welcomeBtn;
+    
+    document.getElementById('phoneAuthBtn').innerHTML = '<i class="fas fa-mobile-alt"></i> ' + t.phoneAuthBtn;
+    document.getElementById('phoneSendBtn').textContent = t.phoneSendBtn;
+    document.getElementById('phoneVerifyBtn').textContent = t.phoneVerifyBtn;
     
     if (currentLang === 'ar') {
       document.documentElement.dir = 'rtl';
@@ -663,167 +888,6 @@
     document.getElementById(id).classList.remove('show');
   }
   
-  // ===== التبديل بين وضع الإيميل ووضع الهاتف =====
-  function togglePhoneAuthMode() {
-    isPhoneAuthMode = !isPhoneAuthMode;
-    
-    const emailGroup = document.getElementById('emailAuthGroup');
-    const phoneGroup = document.getElementById('phoneAuthGroup');
-    const mainBtn = document.getElementById('authMainBtn');
-    const switchBtn = document.getElementById('authSwitchBtn');
-    const phoneToggleBtn = document.getElementById('phoneAuthToggleBtn');
-    const t = translations[currentLang];
-    
-    if (isPhoneAuthMode) {
-      emailGroup.classList.add('hidden');
-      phoneGroup.classList.remove('hidden');
-      mainBtn.classList.add('hidden');
-      switchBtn.classList.add('hidden');
-      phoneToggleBtn.innerHTML = '<i class="fas fa-envelope"></i> ' + t.backToEmail;
-      // إعادة تعيين خطوات الهاتف
-      document.getElementById('phoneInputStep').classList.remove('hidden');
-      document.getElementById('codeVerifyStep').classList.add('hidden');
-      document.getElementById('authError').style.display = 'none';
-    } else {
-      emailGroup.classList.remove('hidden');
-      phoneGroup.classList.add('hidden');
-      mainBtn.classList.remove('hidden');
-      switchBtn.classList.remove('hidden');
-      phoneToggleBtn.innerHTML = '<i class="fas fa-mobile-alt"></i> ' + t.phoneLogin;
-      resetPhoneAuth();
-    }
-    
-    updateUI();
-  }
-  
-  // ===== إعادة تعيين حالة الهاتف =====
-  function resetPhoneAuth() {
-    document.getElementById('phoneInputStep').classList.remove('hidden');
-    document.getElementById('codeVerifyStep').classList.add('hidden');
-    document.getElementById('phoneNumberInput').value = '';
-    document.getElementById('verificationCodeInput').value = '';
-    document.getElementById('authError').style.display = 'none';
-    confirmationResult = null;
-    
-    // تنظيف reCAPTCHA إذا كان موجوداً
-    if (recaptchaVerifier) {
-      try { recaptchaVerifier.clear(); } catch(e) {}
-      recaptchaVerifier = null;
-    }
-  }
-  
-  // ===== إرسال كود التحقق =====
-  function sendPhoneCode() {
-    const phoneNumber = document.getElementById('phoneNumberInput').value.trim();
-    const errorDiv = document.getElementById('authError');
-    const t = translations[currentLang];
-    
-    if (!phoneNumber) {
-      errorDiv.textContent = t.invalidPhone;
-      errorDiv.style.display = 'block';
-      return;
-    }
-    
-    // إخفاء الأخطاء السابقة
-    errorDiv.style.display = 'none';
-    
-    // إنشاء RecaptchaVerifier (مرة واحدة أو إعادة إنشائه إذا لزم)
-    if (!recaptchaVerifier) {
-      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response) => {
-          // reCAPTCHA تم حله بنجاح
-        },
-        'expired-callback': () => {
-          // انتهت صلاحية reCAPTCHA
-          errorDiv.textContent = t.recaptchaError;
-          errorDiv.style.display = 'block';
-        }
-      });
-    }
-    
-    // إرسال الكود
-    auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
-      .then((result) => {
-        confirmationResult = result;
-        document.getElementById('phoneInputStep').classList.add('hidden');
-        document.getElementById('codeVerifyStep').classList.remove('hidden');
-        showToast(t.codeSent);
-      })
-      .catch((error) => {
-        console.error('Phone Auth Error:', error);
-        let msg = t.invalidPhone;
-        if (error.code === 'auth/too-many-requests') msg = t.tooManyRequests;
-        else if (error.code === 'auth/captcha-check-failed') msg = t.recaptchaError;
-        else if (error.code === 'auth/invalid-phone-number') msg = t.invalidPhone;
-        else msg = '❌ ' + error.message;
-        
-        errorDiv.textContent = msg;
-        errorDiv.style.display = 'block';
-        
-        // إعادة تعيين reCAPTCHA في حال الخطأ
-        if (recaptchaVerifier) {
-          try { recaptchaVerifier.clear(); } catch(e) {}
-          recaptchaVerifier = null;
-        }
-      });
-  }
-  
-  // ===== تأكيد كود التحقق =====
-  function verifyPhoneCode() {
-    const code = document.getElementById('verificationCodeInput').value.trim();
-    const errorDiv = document.getElementById('authError');
-    const t = translations[currentLang];
-    
-    if (!code || code.length !== 6) {
-      errorDiv.textContent = t.codeInvalid;
-      errorDiv.style.display = 'block';
-      return;
-    }
-    
-    if (!confirmationResult) {
-      errorDiv.textContent = t.codeInvalid;
-      errorDiv.style.display = 'block';
-      return;
-    }
-    
-    errorDiv.style.display = 'none';
-    
-    confirmationResult.confirm(code)
-      .then((result) => {
-        // نجح الدخول بالهاتف
-        const user = result.user;
-        showToast(t.successWelcome);
-        
-        // حفظ بيانات المستخدم في قاعدة البيانات إذا لم تكن موجودة
-        database.ref('users/' + user.uid).once('value').then((snapshot) => {
-          if (!snapshot.exists()) {
-            return database.ref('users/' + user.uid).set({
-              name: user.displayName || 'مستخدم',
-              phone: user.phoneNumber,
-              email: user.email || '',
-              createdAt: Date.now()
-            });
-          }
-        });
-        
-        // سيتم التعامل مع الانتقال عبر onAuthStateChanged
-        resetPhoneAuth();
-        isPhoneAuthMode = false;
-        togglePhoneAuthMode(); // للعودة للوضع العادي في المرة القادمة
-      })
-      .catch((error) => {
-        console.error('Verify Code Error:', error);
-        let msg = t.codeInvalid;
-        if (error.code === 'auth/too-many-requests') msg = t.tooManyRequests;
-        else msg = '❌ ' + error.message;
-        
-        errorDiv.textContent = msg;
-        errorDiv.style.display = 'block';
-      });
-  }
-  
-  // ===== باقي الدوال (بدون تغيير جوهري) =====
   function toggleAuthMode() {
     isLoginMode = !isLoginMode;
     const t = translations[currentLang];
@@ -838,9 +902,6 @@
   }
   
   function handleAuth() {
-    // إذا كان وضع الهاتف، لا تفعل شيئاً هنا (الأزرار الخاصة به تعمل مباشرة)
-    if (isPhoneAuthMode) return;
-    
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value.trim();
     const name = document.getElementById('authName').value.trim();
@@ -884,6 +945,115 @@
           errorDiv.textContent = msg;
           errorDiv.style.display = 'block';
         });
+    }
+  }
+
+  function startPhoneAuth() {
+    const box = document.getElementById('phoneAuthBox');
+    box.classList.toggle('hidden');
+    document.getElementById('authError').style.display = 'none';
+    if (box.classList.contains('hidden')) {
+      cancelPhoneAuth();
+    }
+  }
+
+  function sendPhoneCode() {
+    const phoneNumber = document.getElementById('phoneAuthInput').value.trim();
+    const errorDiv = document.getElementById('authError');
+    const t = translations[currentLang];
+
+    if (!phoneNumber) {
+      errorDiv.textContent = t.phoneInvalid;
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    errorDiv.style.display = 'none';
+
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+        'size': 'invisible',
+        'callback': function() {},
+        'expired-callback': function() {
+          errorDiv.textContent = t.phoneRecaptchaError;
+          errorDiv.style.display = 'block';
+        }
+      });
+    }
+
+    auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
+      .then((result) => {
+        confirmationResult = result;
+        document.getElementById('phoneCodeBox').classList.remove('hidden');
+        document.getElementById('phoneSendBtn').classList.add('hidden');
+        showToast(t.phoneCodeSent);
+      })
+      .catch((error) => {
+        console.error('Phone Auth Error:', error);
+        let msg = t.phoneInvalid;
+        if (error.code === 'auth/too-many-requests') msg = t.phoneTooMany;
+        else if (error.code === 'auth/captcha-check-failed') msg = t.phoneRecaptchaError;
+        else if (error.code === 'auth/invalid-phone-number') msg = t.phoneInvalid;
+        else msg = '❌ ' + error.message;
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch(e) {}
+          recaptchaVerifier = null;
+        }
+      });
+  }
+
+  function verifyPhoneCode() {
+    const code = document.getElementById('phoneCodeInput').value.trim();
+    const errorDiv = document.getElementById('authError');
+    const t = translations[currentLang];
+
+    if (!code || code.length !== 6 || !confirmationResult) {
+      errorDiv.textContent = t.phoneCodeInvalid;
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    errorDiv.style.display = 'none';
+
+    confirmationResult.confirm(code)
+      .then((result) => {
+        const user = result.user;
+        showToast(t.successWelcome);
+        database.ref('users/' + user.uid).once('value').then((snapshot) => {
+          if (!snapshot.exists()) {
+            return database.ref('users/' + user.uid).set({
+              name: user.displayName || 'مستخدم',
+              phone: user.phoneNumber,
+              email: user.email || '',
+              createdAt: Date.now()
+            });
+          }
+        });
+        cancelPhoneAuth();
+      })
+      .catch((error) => {
+        console.error('Verify Code Error:', error);
+        let msg = t.phoneCodeInvalid;
+        if (error.code === 'auth/too-many-requests') msg = t.phoneTooMany;
+        else msg = '❌ ' + error.message;
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+      });
+  }
+
+  function cancelPhoneAuth() {
+    document.getElementById('phoneAuthBox').classList.add('hidden');
+    document.getElementById('phoneCodeBox').classList.add('hidden');
+    document.getElementById('phoneSendBtn').classList.remove('hidden');
+    document.getElementById('phoneAuthInput').value = '';
+    document.getElementById('phoneCodeInput').value = '';
+    document.getElementById('authError').style.display = 'none';
+    confirmationResult = null;
+    if (recaptchaVerifier) {
+      try { recaptchaVerifier.clear(); } catch(e) {}
+      recaptchaVerifier = null;
     }
   }
   
@@ -987,8 +1157,7 @@
       document.getElementById('userGreeting').textContent = 'مسلم';
       showScreen('authScreen');
       showToast(t.successLogout);
-      // إعادة تعيين وضع الهاتف عند الخروج
-      if (isPhoneAuthMode) togglePhoneAuthMode();
+      cancelPhoneAuth();
     });
   }
   
