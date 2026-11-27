@@ -98,11 +98,31 @@
         
         <div class="error-msg" id="authError"></div>
         
-        <input type="text" id="authName" placeholder="👤 الاسم الكامل" class="hidden">
-        <input type="tel" id="authPhone" placeholder="📱 رقم التليفون" class="hidden">
-        <input type="email" id="authEmail" placeholder="📧 البريد الإلكتروني">
-        <input type="password" id="authPassword" placeholder="🔒 كلمة المرور">
-        
+        <!-- ===== حقول الإيميل/الباسورد (الوضع العادي) ===== -->
+        <div id="emailAuthGroup">
+          <input type="text" id="authName" placeholder="👤 الاسم الكامل" class="hidden">
+          <input type="tel" id="authPhone" placeholder="📱 رقم التليفون" class="hidden">
+          <input type="email" id="authEmail" placeholder="📧 البريد الإلكتروني">
+          <input type="password" id="authPassword" placeholder="🔒 كلمة المرور">
+        </div>
+
+        <!-- ===== حقول الهاتف (الوضع الهاتفي) ===== -->
+        <div id="phoneAuthGroup" class="hidden">
+          <div id="phoneInputStep">
+            <input type="tel" id="phoneNumberInput" placeholder="📱 رقم الهاتف مع كود الدولة (مثال: +201234567890)" dir="ltr" style="text-align: left;">
+            <button class="btn-primary" id="sendCodeBtn" onclick="sendPhoneCode()">إرسال كود التحقق</button>
+          </div>
+          
+          <div id="codeVerifyStep" class="hidden">
+            <p style="margin: 10px 0; font-size: 14px; color: #666;">أدخل الكود المكون من 6 أرقام المرسل إلى هاتفك</p>
+            <input type="text" id="verificationCodeInput" placeholder="______" maxlength="6" inputmode="numeric" style="text-align: center; letter-spacing: 8px; font-size: 20px; direction: ltr;">
+            <button class="btn-primary" id="verifyCodeBtn" onclick="verifyPhoneCode()">تأكيد الكود</button>
+            <button class="switch-link" style="margin-top: 10px;" onclick="resetPhoneAuth()">تغيير الرقم / إعادة الإرسال</button>
+          </div>
+          
+          <div id="recaptcha-container"></div>
+        </div>
+
         <button class="btn-primary" id="authMainBtn" onclick="handleAuth()">دخول</button>
         
         <div class="divider">أو</div>
@@ -115,6 +135,11 @@
             <i class="fab fa-facebook"></i> <span id="facebookText">فيسبوك</span>
           </button>
         </div>
+        
+        <!-- زر التبديل بين الإيميل والهاتف -->
+        <button class="switch-link" id="phoneAuthToggleBtn" onclick="togglePhoneAuthMode()" style="margin-top: 15px;">
+          <i class="fas fa-mobile-alt"></i> الدخول برقم الهاتف
+        </button>
         
         <button class="switch-link" id="authSwitchBtn" onclick="toggleAuthMode()">ليس لديك حساب؟ سجل الآن</button>
       </div>
@@ -337,6 +362,11 @@
   let isLoginMode = true;
   let currentLang = 'ar';
   
+  // ===== متغيرات خاصة بالتحقق عبر الهاتف =====
+  let isPhoneAuthMode = false;
+  let recaptchaVerifier = null;
+  let confirmationResult = null; // يحتفظ بنتيجة signInWithPhoneNumber لتأكيد الكود
+  
   function navigateTo(url) {
     window.removeEventListener('beforeunload', beforeUnloadHandler);
     window.location.href = url;
@@ -408,7 +438,20 @@
       successFacebook: '✅ تم الدخول بفيسبوك',
       successUpdate: '✅ تم التحديث',
       successLogout: '👋 تم الخروج',
-      successWhatsApp: '📤 تم التوجيه للواتساب'
+      successWhatsApp: '📤 تم التوجيه للواتساب',
+      // رسائل الهاتف
+      phoneAuthTitle: 'الدخول برقم الهاتف',
+      phoneAuthSub: 'أدخل رقمك لاستلام كود التحقق',
+      sendCode: 'إرسال كود التحقق',
+      verifyCode: 'تأكيد الكود',
+      codeSent: '📩 تم إرسال الكود إلى هاتفك',
+      invalidPhone: '⚠️ رقم الهاتف غير صحيح أو غير مدعوم',
+      codeInvalid: '❌ الكود غير صحيح، حاول مرة أخرى',
+      tooManyRequests: '⚠️ محاولات كثيرة، انتظر قليلاً',
+      recaptchaError: '⚠️ خطأ في التحقق من reCAPTCHA، أعد المحاولة',
+      backToEmail: 'العودة للدخول بالإيميل',
+      phoneLogin: 'الدخول برقم الهاتف',
+      changeNumber: 'تغيير الرقم / إعادة الإرسال'
     },
     en: {
       brandName: 'Muslim',
@@ -475,7 +518,20 @@
       successFacebook: '✅ Logged in with Facebook',
       successUpdate: '✅ Updated successfully',
       successLogout: '👋 Logged out',
-      successWhatsApp: '📤 Redirected to WhatsApp'
+      successWhatsApp: '📤 Redirected to WhatsApp',
+      // Phone messages
+      phoneAuthTitle: 'Phone Login',
+      phoneAuthSub: 'Enter your number to receive a code',
+      sendCode: 'Send Code',
+      verifyCode: 'Verify Code',
+      codeSent: '📩 Code sent to your phone',
+      invalidPhone: '⚠️ Invalid or unsupported phone number',
+      codeInvalid: '❌ Incorrect code, try again',
+      tooManyRequests: '⚠️ Too many requests, please wait',
+      recaptchaError: '⚠️ reCAPTCHA error, please try again',
+      backToEmail: 'Back to email login',
+      phoneLogin: 'Login with Phone',
+      changeNumber: 'Change number / Resend'
     }
   };
   
@@ -490,8 +546,8 @@
     const t = translations[currentLang];
     
     document.getElementById('brandName').textContent = t.brandName;
-    document.getElementById('authTitle').textContent = t.authTitle;
-    document.getElementById('authSubtitle').textContent = t.authSubtitle;
+    document.getElementById('authTitle').textContent = isPhoneAuthMode ? t.phoneAuthTitle : t.authTitle;
+    document.getElementById('authSubtitle').textContent = isPhoneAuthMode ? t.phoneAuthSub : t.authSubtitle;
     document.getElementById('authMainBtn').textContent = isLoginMode ? t.authLogin : t.authSignup;
     document.getElementById('authSwitchBtn').textContent = isLoginMode ? t.authSwitchLogin : t.authSwitchSignup;
     document.getElementById('googleText').textContent = t.google;
@@ -500,6 +556,13 @@
     document.getElementById('authPassword').placeholder = t.passwordPlaceholder;
     document.getElementById('authName').placeholder = t.namePlaceholder;
     document.getElementById('authPhone').placeholder = t.phonePlaceholder;
+    
+    // تحديث نصوص الهاتف
+    document.getElementById('sendCodeBtn').textContent = t.sendCode;
+    document.getElementById('verifyCodeBtn').textContent = t.verifyCode;
+    document.getElementById('phoneAuthToggleBtn').innerHTML = isPhoneAuthMode 
+      ? '<i class="fas fa-envelope"></i> ' + t.backToEmail 
+      : '<i class="fas fa-mobile-alt"></i> ' + t.phoneLogin;
     
     document.getElementById('welcomeText').textContent = t.welcome;
     document.getElementById('subText').textContent = t.subText;
@@ -600,6 +663,167 @@
     document.getElementById(id).classList.remove('show');
   }
   
+  // ===== التبديل بين وضع الإيميل ووضع الهاتف =====
+  function togglePhoneAuthMode() {
+    isPhoneAuthMode = !isPhoneAuthMode;
+    
+    const emailGroup = document.getElementById('emailAuthGroup');
+    const phoneGroup = document.getElementById('phoneAuthGroup');
+    const mainBtn = document.getElementById('authMainBtn');
+    const switchBtn = document.getElementById('authSwitchBtn');
+    const phoneToggleBtn = document.getElementById('phoneAuthToggleBtn');
+    const t = translations[currentLang];
+    
+    if (isPhoneAuthMode) {
+      emailGroup.classList.add('hidden');
+      phoneGroup.classList.remove('hidden');
+      mainBtn.classList.add('hidden');
+      switchBtn.classList.add('hidden');
+      phoneToggleBtn.innerHTML = '<i class="fas fa-envelope"></i> ' + t.backToEmail;
+      // إعادة تعيين خطوات الهاتف
+      document.getElementById('phoneInputStep').classList.remove('hidden');
+      document.getElementById('codeVerifyStep').classList.add('hidden');
+      document.getElementById('authError').style.display = 'none';
+    } else {
+      emailGroup.classList.remove('hidden');
+      phoneGroup.classList.add('hidden');
+      mainBtn.classList.remove('hidden');
+      switchBtn.classList.remove('hidden');
+      phoneToggleBtn.innerHTML = '<i class="fas fa-mobile-alt"></i> ' + t.phoneLogin;
+      resetPhoneAuth();
+    }
+    
+    updateUI();
+  }
+  
+  // ===== إعادة تعيين حالة الهاتف =====
+  function resetPhoneAuth() {
+    document.getElementById('phoneInputStep').classList.remove('hidden');
+    document.getElementById('codeVerifyStep').classList.add('hidden');
+    document.getElementById('phoneNumberInput').value = '';
+    document.getElementById('verificationCodeInput').value = '';
+    document.getElementById('authError').style.display = 'none';
+    confirmationResult = null;
+    
+    // تنظيف reCAPTCHA إذا كان موجوداً
+    if (recaptchaVerifier) {
+      try { recaptchaVerifier.clear(); } catch(e) {}
+      recaptchaVerifier = null;
+    }
+  }
+  
+  // ===== إرسال كود التحقق =====
+  function sendPhoneCode() {
+    const phoneNumber = document.getElementById('phoneNumberInput').value.trim();
+    const errorDiv = document.getElementById('authError');
+    const t = translations[currentLang];
+    
+    if (!phoneNumber) {
+      errorDiv.textContent = t.invalidPhone;
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    // إخفاء الأخطاء السابقة
+    errorDiv.style.display = 'none';
+    
+    // إنشاء RecaptchaVerifier (مرة واحدة أو إعادة إنشائه إذا لزم)
+    if (!recaptchaVerifier) {
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response) => {
+          // reCAPTCHA تم حله بنجاح
+        },
+        'expired-callback': () => {
+          // انتهت صلاحية reCAPTCHA
+          errorDiv.textContent = t.recaptchaError;
+          errorDiv.style.display = 'block';
+        }
+      });
+    }
+    
+    // إرسال الكود
+    auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier)
+      .then((result) => {
+        confirmationResult = result;
+        document.getElementById('phoneInputStep').classList.add('hidden');
+        document.getElementById('codeVerifyStep').classList.remove('hidden');
+        showToast(t.codeSent);
+      })
+      .catch((error) => {
+        console.error('Phone Auth Error:', error);
+        let msg = t.invalidPhone;
+        if (error.code === 'auth/too-many-requests') msg = t.tooManyRequests;
+        else if (error.code === 'auth/captcha-check-failed') msg = t.recaptchaError;
+        else if (error.code === 'auth/invalid-phone-number') msg = t.invalidPhone;
+        else msg = '❌ ' + error.message;
+        
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+        
+        // إعادة تعيين reCAPTCHA في حال الخطأ
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch(e) {}
+          recaptchaVerifier = null;
+        }
+      });
+  }
+  
+  // ===== تأكيد كود التحقق =====
+  function verifyPhoneCode() {
+    const code = document.getElementById('verificationCodeInput').value.trim();
+    const errorDiv = document.getElementById('authError');
+    const t = translations[currentLang];
+    
+    if (!code || code.length !== 6) {
+      errorDiv.textContent = t.codeInvalid;
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    if (!confirmationResult) {
+      errorDiv.textContent = t.codeInvalid;
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    errorDiv.style.display = 'none';
+    
+    confirmationResult.confirm(code)
+      .then((result) => {
+        // نجح الدخول بالهاتف
+        const user = result.user;
+        showToast(t.successWelcome);
+        
+        // حفظ بيانات المستخدم في قاعدة البيانات إذا لم تكن موجودة
+        database.ref('users/' + user.uid).once('value').then((snapshot) => {
+          if (!snapshot.exists()) {
+            return database.ref('users/' + user.uid).set({
+              name: user.displayName || 'مستخدم',
+              phone: user.phoneNumber,
+              email: user.email || '',
+              createdAt: Date.now()
+            });
+          }
+        });
+        
+        // سيتم التعامل مع الانتقال عبر onAuthStateChanged
+        resetPhoneAuth();
+        isPhoneAuthMode = false;
+        togglePhoneAuthMode(); // للعودة للوضع العادي في المرة القادمة
+      })
+      .catch((error) => {
+        console.error('Verify Code Error:', error);
+        let msg = t.codeInvalid;
+        if (error.code === 'auth/too-many-requests') msg = t.tooManyRequests;
+        else msg = '❌ ' + error.message;
+        
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+      });
+  }
+  
+  // ===== باقي الدوال (بدون تغيير جوهري) =====
   function toggleAuthMode() {
     isLoginMode = !isLoginMode;
     const t = translations[currentLang];
@@ -614,6 +838,9 @@
   }
   
   function handleAuth() {
+    // إذا كان وضع الهاتف، لا تفعل شيئاً هنا (الأزرار الخاصة به تعمل مباشرة)
+    if (isPhoneAuthMode) return;
+    
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value.trim();
     const name = document.getElementById('authName').value.trim();
@@ -760,6 +987,8 @@
       document.getElementById('userGreeting').textContent = 'مسلم';
       showScreen('authScreen');
       showToast(t.successLogout);
+      // إعادة تعيين وضع الهاتف عند الخروج
+      if (isPhoneAuthMode) togglePhoneAuthMode();
     });
   }
   
@@ -811,10 +1040,10 @@
       const t = translations[currentLang];
       document.getElementById('profileName').textContent = user.displayName ? user.displayName.split(' ')[0] : t.profile;
       document.getElementById('profileBtn').style.display = 'flex';
-      document.getElementById('userGreeting').textContent = user.displayName ? user.displayName.split(' ')[0] : 'مسلم';
+      document.getElementById('userGreeting').textContent = user.displayName ? user.displayName.split(' ')[0] : (user.phoneNumber || 'مسلم');
       document.getElementById('profileNameField').value = user.displayName || '';
       database.ref('users/' + user.uid + '/phone').once('value').then((snapshot) => {
-        document.getElementById('profilePhoneField').value = snapshot.val() || 'غير مسجل';
+        document.getElementById('profilePhoneField').value = snapshot.val() || (user.phoneNumber || 'غير مسجل');
       });
       if (document.getElementById('authScreen').classList.contains('active')) {
         showScreen('homeScreen');
@@ -848,4 +1077,4 @@
 </script>
 
 </body>
-</html>
+</html>سس
